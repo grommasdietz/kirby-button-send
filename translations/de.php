@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'error.grommasdietz.button-send.failed' => 'Der Mailserver hat den Versand nicht bestätigt: {message}. Prüfe vor einem neuen Versuch, ob die Mail trotzdem angekommen ist',
+    'error.grommasdietz.button-send.invalid.cc' => 'Bitte gib für die Kopie eine gültige Mailadresse ein',
+    'error.grommasdietz.button-send.invalid.from' => 'In der Konfiguration fehlt eine gültige Mailadresse für den Versand',
+    'error.grommasdietz.button-send.invalid.subject' => 'Bitte gib einen Betreff ein',
+    'error.grommasdietz.button-send.invalid.text' => 'Bitte gib eine Nachricht ein',
+    'error.grommasdietz.button-send.invalid.to' => 'Bitte gib eine gültige Mailadresse ein',
+    'error.grommasdietz.button-send.unmarked' => 'Die Mail ist versendet, aber die Seite konnte danach nicht geändert werden: {message}',
+    'grommasdietz.button-send.again' => 'Erneut senden',
+    'grommasdietz.button-send.cc' => 'Kopie',
+    'grommasdietz.button-send.changes' => 'Die ungespeicherten Änderungen müssen erst gespeichert oder verworfen werden',
+    'grommasdietz.button-send.details' => 'Details',
+    'grommasdietz.button-send.disabled' => 'Der Versand ist hier nicht eingerichtet',
+    'grommasdietz.button-send.files' => 'Anhang',
+    'grommasdietz.button-send.from' => 'Von',
+    'grommasdietz.button-send.log' => 'Bisher versendet',
+    'grommasdietz.button-send.permission' => 'Dir fehlt die Berechtigung, den Status zu ändern',
+    'grommasdietz.button-send.reply' => 'Antwort an',
+    'grommasdietz.button-send.send' => 'Senden',
+    'grommasdietz.button-send.sent' => 'Die Mail ist versendet',
+    'grommasdietz.button-send.subject' => 'Betreff',
+    'grommasdietz.button-send.text' => 'Nachricht',
+    'grommasdietz.button-send.to' => 'An',
+];

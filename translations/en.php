@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'error.grommasdietz.button-send.failed' => 'The mail server has not confirmed the mail: {message}. Before you try again, check whether it has arrived anyway',
+    'error.grommasdietz.button-send.invalid.cc' => 'Please enter a valid mail address for the copy',
+    'error.grommasdietz.button-send.invalid.from' => 'The config has no valid mail address to send from',
+    'error.grommasdietz.button-send.invalid.subject' => 'Please enter a subject',
+    'error.grommasdietz.button-send.invalid.text' => 'Please enter a message',
+    'error.grommasdietz.button-send.invalid.to' => 'Please enter a valid mail address',
+    'error.grommasdietz.button-send.unmarked' => 'The mail is sent, but the page could not be changed afterwards: {message}',
+    'grommasdietz.button-send.again' => 'Send again',
+    'grommasdietz.button-send.cc' => 'Copy',
+    'grommasdietz.button-send.changes' => 'The unsaved changes have to be saved or discarded first',
+    'grommasdietz.button-send.details' => 'Details',
+    'grommasdietz.button-send.disabled' => 'Sending is not set up here',
+    'grommasdietz.button-send.files' => 'Attachment',
+    'grommasdietz.button-send.from' => 'From',
+    'grommasdietz.button-send.log' => 'Sent so far',
+    'grommasdietz.button-send.permission' => 'You are not allowed to change the status',
+    'grommasdietz.button-send.reply' => 'Reply to',
+    'grommasdietz.button-send.send' => 'Send',
+    'grommasdietz.button-send.sent' => 'The mail is sent',
+    'grommasdietz.button-send.subject' => 'Subject',
+    'grommasdietz.button-send.text' => 'Message',
+    'grommasdietz.button-send.to' => 'To',
+];
