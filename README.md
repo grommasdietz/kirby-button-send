@@ -1,16 +1,21 @@
-# Button Send
+# Kirby Button Send
 
 A button in the header of a page that sends it by mail. It opens a dialog to check the mail, sends it through the mail settings of Kirby and keeps a record of it.
-
-## Classification
-
-- Scope: `project-specific (custom)`
-- Mode: `opt-in`
 
 ## Requirements
 
 - Kirby 6.0.1 or later, below 7. Checked against Kirby 6.0.2
+- PHP 8.3 or later
 - A [mail transport](https://getkirby.com/docs/guide/emails#transport-configuration) in the config
+
+## Installation
+
+The repository is private for now. Add it to the `composer.json` of the site and require the plugin:
+
+```bash
+composer config repositories.kirby-button-send vcs https://github.com/grommasdietz/kirby-button-send
+composer require grommasdietz/kirby-button-send:dev-main
+```
 
 ---
 
@@ -35,10 +40,10 @@ Turn it on in each environment that may send mails:
 'grommasdietz.button-send.bcc'     => 'office@example.com',
 ```
 
-| Option    | Value                                                                                      | Default |
-| --------- | ------------------------------------------------------------------------------------------ | ------- |
+| Option    | Value                                                                                        | Default |
+| --------- | -------------------------------------------------------------------------------------------- | ------- |
 | `enabled` | Whether this installation sends mails. Without it or without a transport, there is no button | `false` |
-| `bcc`     | One or more addresses that get a hidden copy of every mail, e.g. to keep it in a mailbox  | none    |
+| `bcc`     | One or more addresses that get a hidden copy of every mail, e.g. to keep it in a mailbox     | none    |
 
 > [!IMPORTANT]
 > Staging takes over the settings of production. `profiles/staging.php` therefore sets `enabled` to `false`, so that tests never reach a client.
@@ -104,12 +109,12 @@ The mail account has to be allowed to send from `from`. Use `replyTo` for the ad
 
 ### When something goes wrong
 
-| Case                                            | The page            | What to do                                                        |
-| ----------------------------------------------- | ------------------- | ----------------------------------------------------------------- |
-| A value is missing or wrong                     | Stays as it is      | Correct it in the dialog, nothing has been sent                   |
-| The mail server refuses the mail or is gone     | Stays as it is      | Read the message. If the connection broke off, check whether the mail has arrived before sending it again |
-| The mail is out, but `markSent()` fails         | Has the record only | The message says so. Solve the cause, do not just send it again    |
-| The mail comes back later                       | Counts as sent      | Send it again to another address                                  |
+| Case                                        | The page            | What to do                                                                                                |
+| ------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------- |
+| A value is missing or wrong                 | Stays as it is      | Correct it in the dialog, nothing has been sent                                                           |
+| The mail server refuses the mail or is gone | Stays as it is      | Read the message. If the connection broke off, check whether the mail has arrived before sending it again |
+| The mail is out, but `markSent()` fails     | Has the record only | The message says so. Solve the cause, do not just send it again                                           |
+| The mail comes back later                   | Counts as sent      | Send it again to another address                                                                          |
 
 > [!NOTE]
 > Sent means that the mail server has accepted the mail. It does not say that it has arrived.
@@ -123,10 +128,10 @@ The mail account has to be allowed to send from `from`. Use `replyTo` for the ad
 
 ## Tests
 
-`composer verify:button-send` runs [tests/send.php](tests/send.php), which is part of `composer verify`. It creates a temporary site and checks the button, reasons, permissions, values, failures and records. No mail leaves the computer.
+`composer test:checks` runs [tests/send.php](tests/send.php), which is part of `composer verify`. It creates a temporary site and checks the button, reasons, permissions, values, failures and records. No mail leaves the computer.
 
 To see real mails, use a local mail server such as [Mailpit](https://mailpit.axllent.org). `profiles/development.php` expects it on port 1025, its inbox is at <http://localhost:8025>.
 
 ## License
 
-[GD Proprietary License](LICENSE.md) © Grommas Dietz
+[GD Commercial Plugin License](LICENSE.md) © Grommas Dietz

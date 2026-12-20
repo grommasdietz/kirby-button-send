@@ -5,13 +5,31 @@ use GrommasDietz\ButtonSend\SendDialogController;
 use Kirby\Cms\App;
 use Kirby\Cms\Page;
 
-load([
-    'GrommasDietz\\ButtonSend\\Mail'                 => 'src/Mail.php',
-    'GrommasDietz\\ButtonSend\\Sendable'             => 'src/Sendable.php',
-    'GrommasDietz\\ButtonSend\\SendButton'           => 'src/SendButton.php',
-    'GrommasDietz\\ButtonSend\\SendDialogController' => 'src/SendDialogController.php',
-    'GrommasDietz\\ButtonSend\\Sending'              => 'src/Sending.php',
-], __DIR__);
+// Composer installations and the development playground already autoload the plugin and
+// its dependencies. Only a manual installation loads the plugin's own vendor folder, so the development
+// packages of a checkout never replace the site's.
+if (!class_exists(\GrommasDietz\ButtonSend\Mail::class)) {
+    $autoload = __DIR__ . '/vendor/autoload.php';
+
+    if (is_file($autoload)) {
+        require_once $autoload;
+    } else {
+        spl_autoload_register(static function (string $class): void {
+            $prefix = 'GrommasDietz\\ButtonSend\\';
+
+            if (!str_starts_with($class, $prefix)) {
+                return;
+            }
+
+            $relative = substr($class, strlen($prefix));
+            $file = __DIR__ . '/lib/' . str_replace('\\', '/', $relative) . '.php';
+
+            if (is_file($file)) {
+                require_once $file;
+            }
+        });
+    }
+}
 
 App::plugin(
     name: 'grommasdietz/button-send',

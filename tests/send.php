@@ -12,11 +12,11 @@ use Kirby\Email\Email;
 use Kirby\Exception\Exception;
 use Kirby\Filesystem\Dir;
 
-// Runs the plugin with the other plugins of the site
-$base = dirname(__DIR__, 4);
-require $base . '/vendor/autoload.php';
+// Runs the plugin with the plugins it is installed with for development
+require dirname(__DIR__) . '/vendor/autoload.php';
+$plugins = require __DIR__ . '/Support/plugins.php';
 $root = sys_get_temp_dir() . '/button-send-' . bin2hex(random_bytes(6));
-require_once dirname(__DIR__) . '/src/Sendable.php';
+require_once dirname(__DIR__) . '/lib/Sendable.php';
 
 // keeps the mails in memory
 Email::$debug = true;
@@ -74,9 +74,9 @@ class SendTestPage extends Page implements Sendable
 $smtp = ['type' => 'smtp', 'host' => '127.0.0.1', 'port' => 1, 'security' => false];
 
 // a fresh app for each request
-$boot = static function (array $options = [], array $input = [], string $user = 'admin') use ($base, $root, $smtp): App {
+$boot = static function (array $options = [], array $input = [], string $user = 'admin') use ($plugins, $root, $smtp): App {
     $app = new App([
-        'roots'      => ['index' => $root, 'plugins' => $base . '/site/plugins', 'runtime' => $root . '/runtime'],
+        'roots'      => ['index' => $root, 'plugins' => $plugins, 'runtime' => $root . '/runtime'],
         'options'    => ['grommasdietz.button-send.enabled' => true, 'email' => ['transport' => $smtp], ...$options],
         'pageModels' => ['letter' => SendTestPage::class],
         'blueprints' => [

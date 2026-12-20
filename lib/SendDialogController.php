@@ -41,7 +41,7 @@ final class SendDialogController extends PageDialogController
 
     /**
      * The event keeps the drawer of the page open and
-     * loads it again, see custom-model-drawer
+     * loads it again, see kirby-model-drawer
      */
     public function submit(): array
     {
