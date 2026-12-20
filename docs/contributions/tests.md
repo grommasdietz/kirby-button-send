@@ -36,7 +36,7 @@ composer test:checks
 composer test -- --filter ExampleTest
 ```
 
-`composer test:checks` runs `tests/send.php`, the checks of the plugin from its time in the office site. They boot Kirby with the root dependencies, the checkout, the plugins in `site/plugins` and the test plugins in `tests/Fixtures/plugins`.
+`composer test:checks` runs `tests/send.php`, which checks the button, the reasons it is missing, permissions, the values of the mail, failures and records. No mail leaves the computer on a temporary site. It boots Kirby with the root dependencies, the checkout, the plugins in `site/plugins` and the test plugins in `tests/Fixtures/plugins`.
 
 Root tests load only `vendor/autoload.php`. They do not fall back to `playground/vendor`. Use `tests/TestCase.php` and `tests/Support/TestEnvironment.php` to boot Kirby against deterministic playground roots.
 
