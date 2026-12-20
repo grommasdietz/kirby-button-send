@@ -3,7 +3,7 @@
     "description": "A button that sends a page by mail",
     "version": "1.0.0",
     "type": "kirby-plugin",
-    "license": "proprietary",
+    "license": "MIT",
     "authors": [
         {
             "name": "Grommas Dietz",
