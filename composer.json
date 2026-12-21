@@ -1,7 +1,7 @@
 {
   "name": "grommasdietz/kirby-button-send",
   "description": "A send button for pages that mails what the page model composes, such as a PDF of the page",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "kirby-plugin",
   "license": "MIT",
   "authors": [

@@ -3,6 +3,12 @@
 > [!NOTE]
 > This file is maintained automatically by semantic-release.
 
+## [1.2.0](https://github.com/grommasdietz/kirby-button-send/compare/v1.1.0...v1.2.0) (2026-12-21)
+
+### Features
+
+* send mails as HTML when the template has an HTML version ([840839e](https://github.com/grommasdietz/kirby-button-send/commit/840839e46ca5d56ac47c254af46fc0b9575fdca3))
+
 ## [1.1.0](https://github.com/grommasdietz/kirby-button-send/compare/v1.0.0...v1.1.0) (2026-12-21)
 
 ### Features
