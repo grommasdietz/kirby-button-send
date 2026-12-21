@@ -1,6 +1,6 @@
 # Security Policy
 
-We take the security of Kirby Button Send seriously.
+We take the security of Kirby Send Button seriously.
 
 ## Supported Versions
 
@@ -8,7 +8,7 @@ Only the latest published release receives security updates. Please upgrade to t
 
 ## Reporting a Vulnerability
 
-Email `security@grommas-dietz.com` with the subject line `Kirby Button Send: Security report`. Include:
+Email `security@grommas-dietz.com` with the subject line `Kirby Send Button: Security report`. Include:
 
 - [ ] A clear description of the issue and potential impact
 - [ ] Steps to reproduce (proof of concept or fixture payloads)

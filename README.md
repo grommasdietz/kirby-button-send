@@ -1,6 +1,6 @@
-# Kirby Button Send
+# Kirby Send Button
 
-Send a page by mail from the [Kirby CMS](https://getkirby.com) Panel. A button in the header of the page opens a dialog to check the mail, sends it through Kirby's mail transport and keeps a record of it.
+A **Send** button for pages in the [Kirby CMS](https://getkirby.com) Panel. The page model composes the mail with any text and files, such as a PDF of the page. The button opens the mail in a dialog to check, sends it through Kirby's mail transport and keeps a record of it.
 
 ## Requirements
 

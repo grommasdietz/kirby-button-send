@@ -29,7 +29,7 @@ labels: bug
 
 ## Setup details
 
-**Kirby Button Send version**
+**Kirby Send Button version**
 
 <!-- Plugin version or commit hash. -->
 

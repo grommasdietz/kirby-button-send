@@ -1,8 +1,8 @@
 # Agent guide
 
-Repository guide for the Kirby Button Send plugin (`grommasdietz/button-send`).
+Repository guide for the Kirby Send Button plugin (`grommasdietz/button-send`).
 
-## Button Send rules
+## Send Button rules
 
 - **Keep it ready-to-install.** Composer and GitHub tag-archive installs must work without running `composer` or `npm`.
 - Plugin entry: `index.php` registers `App::plugin('grommasdietz/button-send', ...)`. PHP code lives under `lib` (namespace `GrommasDietz\\ButtonSend\\`).

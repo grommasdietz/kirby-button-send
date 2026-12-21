@@ -102,8 +102,8 @@ if (is_file($outFile)) {
 
 $hasSections = count($sections) > 0;
 $intro = $hasSections
-    ? 'Kirby Button Send uses the following third-party dependencies:'
-    : 'Kirby Button Send does not use any generated third-party dependency notices.';
+    ? 'Kirby Send Button uses the following third-party dependencies:'
+    : 'Kirby Send Button does not use any generated third-party dependency notices.';
 
 $header = <<<MD
 # Third-party notices

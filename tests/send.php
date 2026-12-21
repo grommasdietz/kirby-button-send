@@ -176,4 +176,4 @@ try {
     Dir::remove($root);
 }
 
-echo "Button Send: button, reasons, permissions, dialog, values, failures, mails, records and sending again passed.\n";
+echo "Send Button: button, reasons, permissions, dialog, values, failures, mails, records and sending again passed.\n";

@@ -1,6 +1,6 @@
 # Usage
 
-A button in the header of a page that sends it by mail. It opens a dialog to check the mail, sends it through the mail settings of Kirby and keeps a record of it.
+A button in the header of a page that sends a mail. The page model composes it with any text and files, such as a PDF of the page. The button opens a dialog to check the mail, sends it through the mail settings of Kirby and keeps a record of it.
 
 ---
 

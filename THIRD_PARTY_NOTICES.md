@@ -1,6 +1,6 @@
 # Third-party notices
 
-Kirby Button Send uses the following third-party dependencies:
+Kirby Send Button uses the following third-party dependencies:
 
 ---
 
