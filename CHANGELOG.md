@@ -3,6 +3,12 @@
 > [!NOTE]
 > This file is maintained automatically by semantic-release.
 
+## [1.1.0](https://github.com/grommasdietz/kirby-button-send/compare/v1.0.0...v1.1.0) (2026-12-21)
+
+### Features
+
+* compose the mail in the blueprint with the option send ([88d5f25](https://github.com/grommasdietz/kirby-button-send/commit/88d5f25347d94e6c19abcb2e46c5770bc07437ec))
+
 ## 1.0.0 (2026-12-20)
 
 ### Features
