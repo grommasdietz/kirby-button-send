@@ -76,12 +76,28 @@ $smtp = ['type' => 'smtp', 'host' => '127.0.0.1', 'port' => 1, 'security' => fal
 // a fresh app for each request
 $boot = static function (array $options = [], array $input = [], string $user = 'admin') use ($plugins, $root, $smtp): App {
     $app = new App([
-        'roots'      => ['index' => $root, 'plugins' => $plugins, 'runtime' => $root . '/runtime'],
-        'options'    => ['grommasdietz.button-send.enabled' => true, 'email' => ['transport' => $smtp], ...$options],
+        'roots'      => ['index' => $root, 'plugins' => $plugins, 'runtime' => $root . '/runtime', 'templates' => $root . '/templates'],
+        'options'    => [
+            'grommasdietz.button-send.enabled' => true,
+            'email' => ['transport' => $smtp, 'presets' => ['invitation' => ['from' => 'studio@example.test', 'fromName' => 'Studio', 'subject' => 'Preset']]],
+            ...$options,
+        ],
         'pageModels' => ['letter' => SendTestPage::class],
         'blueprints' => [
             'pages/letter' => ['title' => 'Letter', 'options' => ['update' => false, 'changeStatus' => ['*' => false, 'admin' => true]]],
             'pages/note'   => ['title' => 'Note'],
+            // a mail without a model
+            'pages/invitation' => ['title' => 'Invitation', 'fields' => ['email' => ['type' => 'email']], 'send' => [
+                'preset'      => 'invitation',
+                'template'    => 'invitation',
+                'to'          => '{{ page.email }}',
+                'subject'     => 'Invitation: {{ page.title }}',
+                'attachments' => 'page.files.template("ticket")',
+                'status'      => 'listed',
+            ]],
+            'pages/notice' => ['title' => 'Notice', 'send' => ['from' => 'studio@example.test', 'body' => 'Hello {{ page.title }}']],
+            'pages/broken' => ['title' => 'Broken', 'send' => ['template' => 'missing']],
+            'files/ticket' => ['title' => 'Ticket'],
         ],
         'request' => ['method' => 'POST', 'body' => $input],
         'roles'   => [['name' => 'admin'], ['name' => 'editor']],
@@ -108,6 +124,14 @@ try {
     Dir::make($root . '/source');
     file_put_contents($root . '/source/letter.pdf', '%PDF-1.4');
     File::create(['parent' => $page, 'source' => $root . '/source/letter.pdf', 'filename' => 'letter.pdf']);
+
+    $invitation = $site->createChild(['slug' => 'invitation', 'template' => 'invitation', 'content' => ['title' => 'Summer party', 'email' => 'guest@example.test']]);
+    File::create(['parent' => $invitation, 'source' => $root . '/source/letter.pdf', 'filename' => 'ticket.pdf', 'template' => 'ticket']);
+    File::create(['parent' => $invitation, 'source' => $root . '/source/letter.pdf', 'filename' => 'other.pdf']);
+    $site->createChild(['slug' => 'notice', 'template' => 'notice', 'content' => ['title' => 'Notice']]);
+    $site->createChild(['slug' => 'broken', 'template' => 'broken']);
+    Dir::make($root . '/templates/emails');
+    file_put_contents($root . '/templates/emails/invitation.php', "Dear guest, welcome to <?= \$page->title() ?>.\n");
 
     // button
     $check($button($boot()->page('note')) === null, 'A page without a mail must have no button');
@@ -172,8 +196,26 @@ try {
     SendTestPage::$isBroken = true;
     $fails(static fn (): array => $submit(), 'Broken', 'A page that cannot be marked must say so');
     $check(count(Sending::of($letter())->log()) === 3, 'A mail must be recorded although the page cannot be marked');
+    SendTestPage::$isBroken = false;
+
+    // a mail from the blueprint
+    $invite = static fn (): Page => $boot()->page('invitation');
+    $check(($button($invite())['dialog'] ?? null) === 'pages/invitation/send', 'A page with `send` in its blueprint must have the button');
+    $mail = Sending::of($invite())->mail();
+    $check($mail->to === 'guest@example.test' && $mail->subject === 'Invitation: Summer party', 'The blueprint must fill in the mail with queries');
+    $check($mail->from === 'studio@example.test' && $mail->fromName === 'Studio', 'The preset must fill in what the blueprint leaves out');
+    $check($mail->text === 'Dear guest, welcome to Summer party.', 'The text must come from the plain text template');
+    $check(array_map(static fn (File $file): string => $file->filename(), $mail->files) === ['ticket.pdf'], 'The attachments must come from the query');
+    $check(Sending::of($boot()->page('notice'))->mail()->text === 'Hello Notice', 'The text can be a template in `body`');
+    $fails(static fn (): Mail => Sending::of($boot()->page('broken'))->mail(), 'plain text', 'A template without a text version must be named');
+
+    $sent = count(Email::$emails);
+    (new SendDialogController($boot([], ['to' => 'guest@example.test', 'cc' => '', 'subject' => 'Invitation', 'text' => 'Welcome'])->page('invitation')))->submit();
+    $last = Email::$emails[$sent] ?? null;
+    $check($last !== null && array_keys($last->to()) === ['guest@example.test'] && $last->from() === 'studio@example.test' && basename($last->attachments()[0]) === 'ticket.pdf', 'The mail of the blueprint must be sent');
+    $check($invite()->isListed() === true && count(Sending::of($invite())->log()) === 1, 'The page must get the status of the option and keep a record');
 } finally {
     Dir::remove($root);
 }
 
-echo "Send Button: button, reasons, permissions, dialog, values, failures, mails, records and sending again passed.\n";
+echo "Send Button: button, reasons, permissions, dialog, values, failures, mails, records, sending again and blueprints passed.\n";

@@ -7,6 +7,7 @@ return [
     'error.grommasdietz.button-send.invalid.subject' => 'Please enter a subject',
     'error.grommasdietz.button-send.invalid.text' => 'Please enter a message',
     'error.grommasdietz.button-send.invalid.to' => 'Please enter a valid mail address',
+    'error.grommasdietz.button-send.template' => 'The mail template “{name}” needs a plain text version, such as site/templates/emails/{name}.php',
     'error.grommasdietz.button-send.unmarked' => 'The mail is sent, but the page could not be changed afterwards: {message}',
     'grommasdietz.button-send.again' => 'Send again',
     'grommasdietz.button-send.cc' => 'Copy',

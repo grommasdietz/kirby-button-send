@@ -1,6 +1,6 @@
 # Kirby Send Button
 
-A **Send** button for pages in the [Kirby CMS](https://getkirby.com) Panel. The page model composes the mail with any text and files, such as a PDF of the page. The button opens the mail in a dialog to check, sends it through Kirby's mail transport and keeps a record of it.
+A **Send** button for pages in the [Kirby CMS](https://getkirby.com) Panel. The blueprint composes the mail with Kirby's email templates and queries, or the page model does it in PHP, with any text and files such as a PDF of the page. The button opens the mail in a dialog to check, sends it through Kirby's mail transport and keeps a record of it.
 
 ## Requirements
 
@@ -25,19 +25,29 @@ composer require grommasdietz/kirby-button-send
    'grommasdietz.button-send.enabled' => true,
    ```
 
-2. Implement `GrommasDietz\ButtonSend\Sendable` in the page model. It says what the dialog suggests and what follows once the mail is sent, see [add it to a page](docs/usage/index.md#add-it-to-a-page).
-
-3. Add the button to the page blueprint:
+2. Add the button and the mail to the page blueprint:
 
    ```yaml
+   # site/blueprints/pages/event.yml
    buttons:
      - status
      - send
+
+   send:
+     from: studio@example.com
+     to: "{{ page.email }}"
+     subject: "Invitation: {{ page.title }}"
+     template: invitation
+     attachments: page.files.template("ticket")
    ```
+
+3. Write the text in `site/templates/emails/invitation.php`, with `$page` as in other templates.
+
+The dialog shows the mail to check and change before it is sent. For a mail that needs code, implement `Sendable` in the page model instead, see [add it to a page](docs/usage/index.md#add-it-to-a-page).
 
 ### Documentation
 
-- [Usage](docs/usage/index.md): Setup, the page model and what the dialog does
+- [Usage](docs/usage/index.md): Setup, the mail in the blueprint or the page model, and what the dialog does
 - [Architecture](docs/usage/architecture.md): How the plugin builds on Kirby
 
 All guides, including [contributions](docs/contributions/index.md) and [maintenance](docs/maintenance/index.md), are listed in the [documentation](docs/index.md).

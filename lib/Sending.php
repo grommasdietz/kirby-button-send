@@ -9,7 +9,9 @@ use Kirby\Exception\LogicException;
 use Throwable;
 
 /**
- * Sends a page by mail and keeps a record of it
+ * Sends a page by mail and keeps a record of it. The mail comes from the
+ * page model if it implements `Sendable`, otherwise from the option `send`
+ * of the page blueprint.
  */
 final class Sending
 {
@@ -19,13 +21,22 @@ final class Sending
     public const string FIELD = 'mails';
 
     private function __construct(
-        private readonly Page&Sendable $page
+        private readonly Page $page
     ) {
     }
 
-    public static function of(Page&Sendable $page): self
+    public static function of(Page $page): self
     {
         return new self($page);
+    }
+
+    /**
+     * Whether the page has a mail: a model that implements `Sendable`
+     * or the option `send` in its blueprint
+     */
+    public static function supports(Page $page): bool
+    {
+        return self::source($page) !== null;
     }
 
     /**
@@ -40,11 +51,21 @@ final class Sending
     }
 
     /**
+     * The mail as the dialog suggests it
+     *
+     * @throws LogicException if the page has no mail
+     */
+    public function mail(): Mail
+    {
+        return $this->sendable()->mail();
+    }
+
+    /**
      * Why the page cannot be sent at the moment
      */
     public function reason(): string|null
     {
-        $reason = $this->page->unsendable() ?? match (true) {
+        $reason = $this->sendable()->unsendable() ?? match (true) {
             $this->page->version('changes')->exists('*') === true                => 'grommasdietz.button-send.changes',
             $this->page->guards()->permissions()->may('changeStatus') === false  => 'grommasdietz.button-send.permission',
             default                                                              => null
@@ -92,10 +113,17 @@ final class Sending
         // nobody can take the mail back, so it is recorded
         // first, even if the page cannot change afterwards
         try {
-            return $this->record($mail)->markSent();
+            $recorded = $this->record($mail);
+            $sent     = self::of($recorded)->sendable()->markSent();
         } catch (Throwable $error) {
             throw $this->error('unmarked', $error);
         }
+
+        return match (true) {
+            $sent instanceof Page        => $sent,
+            $sent instanceof SendOptions => $sent->page(),
+            default                      => $recorded
+        };
     }
 
     private function error(string $key, Throwable $error): LogicException
@@ -110,7 +138,7 @@ final class Sending
     /**
      * The page may be read-only for the user who sends it
      */
-    private function record(Mail $mail): Page&Sendable
+    private function record(Mail $mail): Page
     {
         $kirby = $this->page->kirby();
         $entry = array_filter([
@@ -121,9 +149,27 @@ final class Sending
             'user'    => $kirby->user()?->id(),
         ]);
 
-        return $kirby->impersonate('kirby', fn (): Page&Sendable => $this->page->update(
+        return $kirby->impersonate('kirby', fn (): Page => $this->page->update(
             [self::FIELD => [...$this->log(), $entry]],
             $kirby->defaultLanguage()?->code()
         ));
+    }
+
+    /**
+     * @throws LogicException if the page has no mail
+     */
+    private function sendable(): Sendable
+    {
+        return self::source($this->page) ?? throw new LogicException(
+            message: 'The page "' . $this->page->id() . '" has no mail to send'
+        );
+    }
+
+    /**
+     * The model comes first, then the blueprint
+     */
+    private static function source(Page $page): Sendable|null
+    {
+        return $page instanceof Sendable ? $page : SendOptions::from($page);
     }
 }

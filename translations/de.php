@@ -7,6 +7,7 @@ return [
     'error.grommasdietz.button-send.invalid.subject' => 'Bitte gib einen Betreff ein',
     'error.grommasdietz.button-send.invalid.text' => 'Bitte gib eine Nachricht ein',
     'error.grommasdietz.button-send.invalid.to' => 'Bitte gib eine gültige Mailadresse ein',
+    'error.grommasdietz.button-send.template' => 'Die Mail-Vorlage „{name}“ braucht eine Fassung als reiner Text, z. B. site/templates/emails/{name}.php',
     'error.grommasdietz.button-send.unmarked' => 'Die Mail ist versendet, aber die Seite konnte danach nicht geändert werden: {message}',
     'grommasdietz.button-send.again' => 'Erneut senden',
     'grommasdietz.button-send.cc' => 'Kopie',

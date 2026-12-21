@@ -2,7 +2,6 @@
 
 namespace GrommasDietz\ButtonSend;
 
-use Kirby\Cms\Page;
 use Kirby\Exception\NotFoundException;
 use Kirby\Panel\Controller\Dialog\PageDialogController;
 use Kirby\Panel\Ui\Dialog;
@@ -18,13 +17,13 @@ final class SendDialogController extends PageDialogController
 {
     public function load(): Dialog
     {
-        $sending = Sending::of($this->sendable());
+        $sending = $this->sending();
 
         if (($reason = $sending->reason()) !== null) {
             return new ErrorDialog(message: $reason);
         }
 
-        $mail = $this->sendable()->mail();
+        $mail = $sending->mail();
 
         return new FormDialog(
             fields: $this->fields($mail, $sending->log()),
@@ -45,10 +44,10 @@ final class SendDialogController extends PageDialogController
      */
     public function submit(): array
     {
-        $value = fn (string $name): string => (string)$this->request->get($name);
-        $page  = $this->sendable();
+        $value   = fn (string $name): string => (string)$this->request->get($name);
+        $sending = $this->sending();
 
-        Sending::of($page)->send($page->mail()->with(
+        $sending->send($sending->mail()->with(
             to: $value('to'),
             cc: $value('cc'),
             subject: $value('subject'),
@@ -121,10 +120,10 @@ final class SendDialogController extends PageDialogController
         return new HtmlString(implode('<br>', $lines));
     }
 
-    private function sendable(): Page&Sendable
+    private function sending(): Sending
     {
-        return $this->page instanceof Sendable && Sending::isEnabled($this->kirby) === true
-            ? $this->page
+        return Sending::supports($this->page) === true && Sending::isEnabled($this->kirby) === true
+            ? Sending::of($this->page)
             : throw new NotFoundException();
     }
 }

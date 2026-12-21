@@ -16,7 +16,7 @@ final class SendButton extends ViewButton
 
     public function __construct(Page $page)
     {
-        $sending = $page instanceof Sendable && Sending::isEnabled($page->kirby()) === true ? Sending::of($page) : null;
+        $sending = Sending::supports($page) === true && Sending::isEnabled($page->kirby()) === true ? Sending::of($page) : null;
         $reason  = $sending?->reason();
 
         $this->isShown = $sending !== null;

@@ -1,6 +1,6 @@
 # Usage
 
-A button in the header of a page that sends a mail. The page model composes it with any text and files, such as a PDF of the page. The button opens a dialog to check the mail, sends it through the mail settings of Kirby and keeps a record of it.
+A button in the header of a page that sends a mail. The blueprint composes it with Kirby's email templates and queries, or the page model does it in PHP, with any text and files such as a PDF of the page. The button opens a dialog to check the mail, sends it through the mail settings of Kirby and keeps a record of it.
 
 ---
 
@@ -37,7 +37,58 @@ Turn it on in each environment that may send mails:
 
 ## Add it to a page
 
-The page model says what is sent:
+Add the button to the blueprint. Leave it out for pages that are never sent by mail:
+
+```yaml
+buttons:
+  - status
+  - send
+```
+
+The mail comes from the option `send` of the same blueprint or from the page model. A page model that implements `Sendable` comes first.
+
+### In the blueprint
+
+```yaml
+# site/blueprints/pages/event.yml
+send:
+  preset: invitation
+  to: "{{ page.email }}"
+  subject: "Invitation: {{ page.title }}"
+  template: invitation
+  attachments: page.files.template("ticket")
+  status: listed
+```
+
+| Key                           | Value                                                                                                             |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `preset`                      | A preset in `email.presets` of the config. The other keys override its values                                     |
+| `from`, `fromName`, `replyTo` | The sender, its name and the address for replies                                                                  |
+| `to`, `cc`                    | One address each                                                                                                  |
+| `subject`                     | The subject                                                                                                       |
+| `template`                    | A plain text template in `site/templates/emails`, such as `invitation.php`. It gets `$page`, `$site` and `$kirby` |
+| `body`                        | The text, instead of a template                                                                                   |
+| `attachments`                 | A query for one file or several                                                                                   |
+| `status`                      | The status of the page once the mail is sent, such as `listed`                                                    |
+
+The keys are those of Kirby's [mails](https://getkirby.com/docs/guide/emails). Texts take queries such as `{{ page.title }}`, as other texts in blueprints do. The dialog shows the text to check and change, so it uses the plain text template. A template for HTML alone, such as `invitation.html.php`, is refused.
+
+A preset keeps the sender in the config, next to the transport:
+
+```php
+'email' => [
+    'presets' => [
+        'invitation' => [
+            'from'     => 'studio@example.com',
+            'fromName' => 'Studio',
+        ],
+    ],
+],
+```
+
+### In the page model
+
+For a mail that needs code, the page model says what is sent:
 
 ```php
 use GrommasDietz\ButtonSend\Mail;
@@ -72,14 +123,6 @@ class LetterPage extends Page implements Sendable
 }
 ```
 
-Add the button to the blueprint. Leave it out for pages that are never sent by mail:
-
-```yaml
-buttons:
-  - status
-  - send
-```
-
 The mail account has to be allowed to send from `from`. Use `replyTo` for the address of a single person.
 
 ---
@@ -87,7 +130,7 @@ The mail account has to be allowed to send from `from`. Use `replyTo` for the ad
 ## Behavior
 
 - The button is disabled as long as the page cannot be sent and names the reason: the one of the page, unsaved changes or a missing permission. Who may change the status of the page may also send it
-- The dialog changes the recipient, copy, subject and text. The sender and the files always come from the page
+- The dialog changes the recipient, copy, subject and text. The sender and the files always come from the blueprint or the page model
 - After the mail, the button stays as “Send again”. The dialog then lists all mails so far
 - Each mail is recorded in the field `mails` of the page with its date, recipient, subject and user, also if the page is read-only. The field is not part of the blueprint
 - The mail is sent during the request, without a queue. The button suits single mails, not newsletters
@@ -98,7 +141,7 @@ The mail account has to be allowed to send from `from`. Use `replyTo` for the ad
 | ------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------- |
 | A value is missing or wrong                 | Stays as it is      | Correct it in the dialog, nothing has been sent                                                           |
 | The mail server refuses the mail or is gone | Stays as it is      | Read the message. If the connection broke off, check whether the mail has arrived before sending it again |
-| The mail is out, but `markSent()` fails     | Has the record only | The message says so. Solve the cause, do not just send it again                                           |
+| The mail is out, but the page cannot change | Has the record only | The message says so. Solve the cause, do not just send it again                                           |
 | The mail comes back later                   | Counts as sent      | Send it again to another address                                                                          |
 
 > [!NOTE]
