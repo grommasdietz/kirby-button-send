@@ -60,18 +60,18 @@ send:
   status: listed
 ```
 
-| Key                           | Value                                                                                                             |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `preset`                      | A preset in `email.presets` of the config. The other keys override its values                                     |
-| `from`, `fromName`, `replyTo` | The sender, its name and the address for replies                                                                  |
-| `to`, `cc`                    | One address each                                                                                                  |
-| `subject`                     | The subject                                                                                                       |
-| `template`                    | A plain text template in `site/templates/emails`, such as `invitation.php`. It gets `$page`, `$site` and `$kirby` |
-| `body`                        | The text, instead of a template                                                                                   |
-| `attachments`                 | A query for one file or several                                                                                   |
-| `status`                      | The status of the page once the mail is sent, such as `listed`                                                    |
+| Key                           | Value                                                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `preset`                      | A preset in `email.presets` of the config. The other keys override its values                                       |
+| `from`, `fromName`, `replyTo` | The sender, its name and the address for replies                                                                    |
+| `to`, `cc`                    | One address each                                                                                                    |
+| `subject`                     | The subject                                                                                                         |
+| `template`                    | A template in `site/templates/emails`: `invitation.php` for text, `invitation.html.php` for HTML, see [HTML](#html) |
+| `body`                        | The text, if the template has no plain text version or there is no template                                         |
+| `attachments`                 | A query for one file or several                                                                                     |
+| `status`                      | The status of the page once the mail is sent, such as `listed`                                                      |
 
-The keys are those of Kirby's [mails](https://getkirby.com/docs/guide/emails). Texts take queries such as `{{ page.title }}`, as other texts in blueprints do. The dialog shows the text to check and change, so it uses the plain text template. A template for HTML alone, such as `invitation.html.php`, is refused.
+The keys are those of Kirby's [mails](https://getkirby.com/docs/guide/emails). Texts take queries such as `{{ page.title }}`, as other texts in blueprints do. The templates get `$page`, `$site` and `$kirby`.
 
 A preset keeps the sender in the config, next to the transport:
 
@@ -123,7 +123,21 @@ class LetterPage extends Page implements Sendable
 }
 ```
 
+`Mail` also takes `template` and `data`, for an [HTML](#html) version with the values of `data`.
+
 The mail account has to be allowed to send from `from`. Use `replyTo` for the address of a single person.
+
+### HTML
+
+The dialog shows the text to check and change. With an HTML version of the template, such as `invitation.html.php`, the mail goes out as HTML as well. The HTML template gets this text as `$message` and frames it, the text itself stays the plain text version:
+
+```php
+<!-- site/templates/emails/invitation.html.php -->
+<h1><?= esc($page->title()) ?></h1>
+<p><?= nl2br(esc($message)) ?></p>
+```
+
+Use `<?= kirbytext($message) ?>` to let editors write Markdown. `$subject` has the subject, e.g. for the `<title>` of the document. The text starts with the plain text template `invitation.php`, or with `body` if there is none. The details of the dialog name the HTML template.
 
 ---
 

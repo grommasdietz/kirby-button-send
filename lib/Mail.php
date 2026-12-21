@@ -2,12 +2,15 @@
 
 namespace GrommasDietz\ButtonSend;
 
+use Kirby\Cms\App;
 use Kirby\Cms\File;
 use Kirby\Exception\InvalidArgumentException;
+use Kirby\Template\Template;
 use Kirby\Toolkit\V;
 
 /**
- * A mail with files, as plain text
+ * A mail with files, as plain text and, with an HTML template, as HTML.
+ * The HTML template frames the text, which it gets as `$message`.
  */
 final class Mail
 {
@@ -15,6 +18,8 @@ final class Mail
      * @param string|null $from Address that the mail account may send from
      * @param string|null $replyTo Address for replies, if it is another one
      * @param list<File> $files
+     * @param string|null $template Mail template in `site/templates/emails`, whose HTML version frames the text
+     * @param array<string, mixed> $data Values for the HTML template, besides `$message` and `$subject`
      */
     public function __construct(
         public readonly string|null $from,
@@ -25,6 +30,8 @@ final class Mail
         public readonly string|null $replyTo = null,
         public readonly string|null $cc = null,
         public readonly array $files = [],
+        public readonly string|null $template = null,
+        public readonly array $data = [],
     ) {
     }
 
@@ -43,7 +50,31 @@ final class Mail
             replyTo: $this->replyTo,
             cc: trim($cc) ?: null,
             files: $this->files,
+            template: $this->template,
+            data: $this->data,
         );
+    }
+
+    /**
+     * Whether the mail has an HTML version
+     */
+    public function hasHtml(): bool
+    {
+        return $this->htmlTemplate()?->exists() === true;
+    }
+
+    /**
+     * The HTML version with the text as `$message`, or null without one
+     */
+    public function html(): string|null
+    {
+        $template = $this->htmlTemplate();
+
+        if ($template?->exists() !== true) {
+            return null;
+        }
+
+        return $template->render([...$this->data, 'message' => $this->text, 'subject' => $this->subject]);
     }
 
     /**
@@ -81,8 +112,13 @@ final class Mail
             'to'          => $this->to,
             'cc'          => $this->cc ?? [],
             'subject'     => $this->subject,
-            'body'        => $this->text,
+            'body'        => ($html = $this->html()) !== null ? ['html' => $html, 'text' => $this->text] : $this->text,
             'attachments' => $this->files,
         ];
+    }
+
+    private function htmlTemplate(): Template|null
+    {
+        return $this->template !== null ? App::instance()->template('emails/' . $this->template, 'html', 'text') : null;
     }
 }

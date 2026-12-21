@@ -9,8 +9,8 @@ use Kirby\Exception\NotFoundException;
 
 /**
  * The mail of a page whose blueprint has the option `send`. It takes the
- * props of Kirby's mails: a preset from the config, the plain text template
- * in `site/templates/emails`, queries in texts and for the attachments.
+ * props of Kirby's mails: a preset from the config, the templates in
+ * `site/templates/emails`, queries in texts and for the attachments.
  *
  * @internal
  */
@@ -68,6 +68,8 @@ final class SendOptions implements Sendable
             replyTo: $text('replyTo'),
             cc: $text('cc'),
             files: $this->attachments($props['attachments'] ?? null),
+            template: is_string($props['template'] ?? null) === true ? $props['template'] : null,
+            data: $this->data(),
         );
     }
 
@@ -109,7 +111,8 @@ final class SendOptions implements Sendable
     }
 
     /**
-     * The plain text template or the text of `body`
+     * The plain text template, or else the text of `body`. A template
+     * may also have only an HTML version, which frames that text.
      *
      * @param array<string, mixed> $props
      * @throws NotFoundException
@@ -119,20 +122,34 @@ final class SendOptions implements Sendable
         $name = $props['template'] ?? null;
 
         if (is_string($name) === true) {
-            $kirby    = $this->page->kirby();
-            $template = $kirby->template('emails/' . $name, 'text', 'text');
+            $kirby = $this->page->kirby();
+            $text  = $kirby->template('emails/' . $name, 'text', 'text');
 
-            if ($template->exists() === false) {
-                throw new NotFoundException(key: 'grommasdietz.button-send.template', data: ['name' => $name]);
+            if ($text->exists() === true) {
+                return trim($text->render($this->data()));
             }
 
-            return trim($template->render(['page' => $this->page, 'site' => $kirby->site(), 'kirby' => $kirby]));
+            if ($kirby->template('emails/' . $name, 'html', 'text')->exists() === false) {
+                throw new NotFoundException(key: 'grommasdietz.button-send.template', data: ['name' => $name]);
+            }
         }
 
         $body = $props['body'] ?? null;
         $body = is_array($body) === true ? $body['text'] ?? null : $body;
 
         return is_string($body) === true ? $this->page->toString($body) : '';
+    }
+
+    /**
+     * Values for the templates
+     *
+     * @return array<string, mixed>
+     */
+    private function data(): array
+    {
+        $kirby = $this->page->kirby();
+
+        return ['page' => $this->page, 'site' => $kirby->site(), 'kirby' => $kirby];
     }
 
     /**

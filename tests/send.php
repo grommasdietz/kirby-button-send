@@ -97,6 +97,7 @@ $boot = static function (array $options = [], array $input = [], string $user = 
             ]],
             'pages/notice' => ['title' => 'Notice', 'send' => ['from' => 'studio@example.test', 'body' => 'Hello {{ page.title }}']],
             'pages/broken' => ['title' => 'Broken', 'send' => ['template' => 'missing']],
+            'pages/poster' => ['title' => 'Poster', 'send' => ['from' => 'studio@example.test', 'template' => 'poster', 'body' => 'Hi {{ page.title }}']],
             'files/ticket' => ['title' => 'Ticket'],
         ],
         'request' => ['method' => 'POST', 'body' => $input],
@@ -130,8 +131,11 @@ try {
     File::create(['parent' => $invitation, 'source' => $root . '/source/letter.pdf', 'filename' => 'other.pdf']);
     $site->createChild(['slug' => 'notice', 'template' => 'notice', 'content' => ['title' => 'Notice']]);
     $site->createChild(['slug' => 'broken', 'template' => 'broken']);
+    $site->createChild(['slug' => 'poster', 'template' => 'poster', 'content' => ['title' => 'Poster']]);
     Dir::make($root . '/templates/emails');
     file_put_contents($root . '/templates/emails/invitation.php', "Dear guest, welcome to <?= \$page->title() ?>.\n");
+    file_put_contents($root . '/templates/emails/invitation.html.php', '<h1><?= esc($page->title()) ?></h1><p><?= nl2br(esc($message)) ?></p>');
+    file_put_contents($root . '/templates/emails/poster.html.php', '<p><?= esc($message) ?></p>');
 
     // button
     $check($button($boot()->page('note')) === null, 'A page without a mail must have no button');
@@ -207,15 +211,21 @@ try {
     $check($mail->text === 'Dear guest, welcome to Summer party.', 'The text must come from the plain text template');
     $check(array_map(static fn (File $file): string => $file->filename(), $mail->files) === ['ticket.pdf'], 'The attachments must come from the query');
     $check(Sending::of($boot()->page('notice'))->mail()->text === 'Hello Notice', 'The text can be a template in `body`');
-    $fails(static fn (): Mail => Sending::of($boot()->page('broken'))->mail(), 'plain text', 'A template without a text version must be named');
+    $fails(static fn (): Mail => Sending::of($boot()->page('broken'))->mail(), 'cannot be found', 'A missing template must be named');
+    $poster = Sending::of($boot()->page('poster'))->mail();
+    $check($poster->text === 'Hi Poster' && $poster->html() === '<p>Hi Poster</p>', 'An HTML template alone must frame the text of `body`');
+    $details = (string)(new SendDialogController($invite()))->load()->render()['props']['fields']['details']['text'];
+    $check(str_contains($details, 'invitation.html.php') === true, 'The dialog must name the HTML template');
+    $check(Sending::of($boot()->page('notice'))->mail()->hasHtml() === false, 'A mail without a template must stay plain text');
 
     $sent = count(Email::$emails);
     (new SendDialogController($boot([], ['to' => 'guest@example.test', 'cc' => '', 'subject' => 'Invitation', 'text' => 'Welcome'])->page('invitation')))->submit();
     $last = Email::$emails[$sent] ?? null;
     $check($last !== null && array_keys($last->to()) === ['guest@example.test'] && $last->from() === 'studio@example.test' && basename($last->attachments()[0]) === 'ticket.pdf', 'The mail of the blueprint must be sent');
+    $check($last->body()->html() === '<h1>Summer party</h1><p>Welcome</p>' && $last->body()->text() === 'Welcome', 'The HTML must frame the text of the dialog, which stays the plain text');
     $check($invite()->isListed() === true && count(Sending::of($invite())->log()) === 1, 'The page must get the status of the option and keep a record');
 } finally {
     Dir::remove($root);
 }
 
-echo "Send Button: button, reasons, permissions, dialog, values, failures, mails, records, sending again and blueprints passed.\n";
+echo "Send Button: button, reasons, permissions, dialog, values, failures, mails, records, sending again and blueprints with text and HTML passed.\n";

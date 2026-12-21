@@ -7,7 +7,7 @@ return [
     'error.grommasdietz.button-send.invalid.subject' => 'Please enter a subject',
     'error.grommasdietz.button-send.invalid.text' => 'Please enter a message',
     'error.grommasdietz.button-send.invalid.to' => 'Please enter a valid mail address',
-    'error.grommasdietz.button-send.template' => 'The mail template “{name}” needs a plain text version, such as site/templates/emails/{name}.php',
+    'error.grommasdietz.button-send.template' => 'The mail template “{name}” cannot be found in site/templates/emails',
     'error.grommasdietz.button-send.unmarked' => 'The mail is sent, but the page could not be changed afterwards: {message}',
     'grommasdietz.button-send.again' => 'Send again',
     'grommasdietz.button-send.cc' => 'Copy',
@@ -22,6 +22,7 @@ return [
     'grommasdietz.button-send.send' => 'Send',
     'grommasdietz.button-send.sent' => 'The mail is sent',
     'grommasdietz.button-send.subject' => 'Subject',
+    'grommasdietz.button-send.template' => 'Template',
     'grommasdietz.button-send.text' => 'Message',
     'grommasdietz.button-send.to' => 'To',
 ];

@@ -41,7 +41,7 @@ composer require grommasdietz/kirby-button-send
      attachments: page.files.template("ticket")
    ```
 
-3. Write the text in `site/templates/emails/invitation.php`, with `$page` as in other templates.
+3. Write the text in `site/templates/emails/invitation.php`, with `$page` as in other templates. Add `invitation.html.php` to send it as HTML as well, framed by your markup.
 
 The dialog shows the mail to check and change before it is sent. For a mail that needs code, implement `Sendable` in the page model instead, see [add it to a page](docs/usage/index.md#add-it-to-a-page).
 
