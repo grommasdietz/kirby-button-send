@@ -3,6 +3,12 @@
 > [!NOTE]
 > This file is maintained automatically by semantic-release.
 
+## [1.3.0](https://github.com/grommasdietz/kirby-button-send/compare/v1.2.0...v1.3.0) (2026-12-22)
+
+### Features
+
+* send invitations to a calendar ([c53f62f](https://github.com/grommasdietz/kirby-button-send/commit/c53f62fa7022c736db38993ad80617d8a9f700dc))
+
 ## [1.2.0](https://github.com/grommasdietz/kirby-button-send/compare/v1.1.0...v1.2.0) (2026-12-21)
 
 ### Features
