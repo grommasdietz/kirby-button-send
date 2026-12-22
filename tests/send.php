@@ -11,6 +11,7 @@ use Kirby\Cms\Page;
 use Kirby\Email\Email;
 use Kirby\Exception\Exception;
 use Kirby\Filesystem\Dir;
+use PHPMailer\PHPMailer\PHPMailer;
 
 // Runs the plugin with the plugins it is installed with for development
 require dirname(__DIR__) . '/vendor/autoload.php';
@@ -224,8 +225,45 @@ try {
     $check($last !== null && array_keys($last->to()) === ['guest@example.test'] && $last->from() === 'studio@example.test' && basename($last->attachments()[0]) === 'ticket.pdf', 'The mail of the blueprint must be sent');
     $check($last->body()->html() === '<h1>Summer party</h1><p>Welcome</p>' && $last->body()->text() === 'Welcome', 'The HTML must frame the text of the dialog, which stays the plain text');
     $check($invite()->isListed() === true && count(Sending::of($invite())->log()) === 1, 'The page must get the status of the option and keep a record');
+
+    // an invitation to a calendar, as the server would get it
+    $plain   = $poster->with('client@example.test', '', 'Poster', 'Hi');
+    $message = static function (Mail $mail, array $options = []) use ($boot): string {
+        $email  = $boot($options)->email([...$mail->toArray(), 'debug' => true]);
+        $mailer = new PHPMailer(true);
+        $mailer->setFrom($email->from());
+        $mailer->addAddress((string)array_key_first($email->to()));
+        $mailer->Subject = $email->subject();
+        $mailer->CharSet = 'UTF-8';
+        $mailer->isHTML($email->isHtml());
+        $mailer->Body    = $email->isHtml() === true ? $email->body()->html() : $email->body()->text();
+        $mailer->AltBody = $email->isHtml() === true ? $email->body()->text() : '';
+        $mailer          = $email->beforeSend()?->call($email, $mailer) ?? $mailer;
+        $mailer->preSend();
+
+        return $mailer->getSentMIMEMessage();
+    };
+    $event = new Mail(
+        from: 'studio@example.test',
+        to: 'client@example.test',
+        subject: 'Meeting',
+        text: "Hello <you>\nSee you",
+        calendar: static fn (Mail $mail): string => "BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nATTENDEE:mailto:" . $mail->to . "\r\nEND:VCALENDAR\r\n"
+    );
+    $source = $message($event->with('other@example.test', '', 'Meeting', "Hello <you>\nSee you"));
+    $check(preg_match('~multipart/alternative.*text/plain.*Hello <you>.*text/html.*Hello &lt;you&gt;<br />.*text/calendar; method=REQUEST.*ATTENDEE:mailto:other@example\.test~s', $source) === 1, 'The invitation must be a version of the text, for the recipient of the dialog');
+    $check(preg_match('~Content-Type: application/ics; name="?invite\.ics~', $source) === 1, 'The invitation must be a file as well');
+    $check($event->filenames() === ['invite.ics'] && $poster->filenames() === [], 'The dialog must name the invitation');
+    $check(str_contains($message($plain), 'text/calendar') === false, 'A mail without an invitation must have none');
+    $check(str_contains($message(new Mail('studio@example.test', 'client@example.test', 'Meeting', 'Hello', calendar: 'METHOD:CANCEL')), 'method=CANCEL') === true, 'The invitation can be a text');
+
+    // the function of the config still runs
+    $config = ['email' => ['transport' => $smtp, 'beforeSend' => function (PHPMailer $mailer): void {
+        $mailer->Subject = 'Changed';
+    }]];
+    $check(str_contains($message($event, $config), 'Subject: Changed') === true && str_contains($message($plain, $config), 'Subject: Changed') === true, 'The function of the config must run with and without an invitation');
 } finally {
     Dir::remove($root);
 }
 
-echo "Send Button: button, reasons, permissions, dialog, values, failures, mails, records, sending again and blueprints with text and HTML passed.\n";
+echo "Send Button: button, reasons, permissions, dialog, values, failures, mails, records, sending again, blueprints with text and HTML and invitations passed.\n";

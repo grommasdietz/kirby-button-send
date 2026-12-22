@@ -139,6 +139,28 @@ The dialog shows the text to check and change. With an HTML version of the templ
 
 Use `<?= kirbytext($message) ?>` to let editors write Markdown. `$subject` has the subject, e.g. for the `<title>` of the document. The text starts with the plain text template `invitation.php`, or with `body` if there is none. The details of the dialog name the HTML template.
 
+### Invitations
+
+`Mail` takes an event as iCalendar in `calendar`. Mail apps then show the mail as an invitation with buttons to accept or decline it, others get the attachment `invite.ics`:
+
+```php
+return new Mail(
+    from: 'studio@example.com',
+    to: $this->email()->value(),
+    subject: 'Invitation: ' . $this->title(),
+    text: 'We look forward to meeting you.',
+    calendar: fn (Mail $mail): string => $this->invitation($mail->from, $mail->to),
+);
+```
+
+The function gets the mail as it is sent, so that the invitation names the recipient of the dialog. A text works as well. The plugin does not write the event itself, use a library such as [spatie/icalendar-generator](https://github.com/spatie/icalendar-generator). For the buttons, mail apps expect:
+
+- `METHOD:REQUEST`, or `METHOD:CANCEL` to call the event off
+- `ORGANIZER` with the address the mail is sent from, and `ATTENDEE` with the one of the recipient
+- the same `UID` in each mail about the event, with a higher `SEQUENCE` each time
+
+The answers are mails to the organizer. The plugin does not read them.
+
 ---
 
 ## Behavior

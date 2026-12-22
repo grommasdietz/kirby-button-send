@@ -75,7 +75,7 @@ final class SendDialogController extends PageDialogController
             'details' => ['label' => $label('details'), 'type' => 'info', 'theme' => 'passive', 'text' => $this->lines([
                 'from'     => trim($mail->fromName . ' (' . $mail->from . ')'),
                 'reply'    => $mail->replyTo,
-                'files'    => implode(', ', array_map(static fn ($file): string => $file->filename(), $mail->files)),
+                'files'    => implode(', ', $mail->filenames()),
                 'template' => $mail->hasHtml() === true ? $mail->template . '.html.php' : null,
             ])],
         ];
