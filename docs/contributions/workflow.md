@@ -11,7 +11,7 @@ Use separate commands for mutation and verification. A generator may update a co
 The baseline commands are:
 
 ```bash
-php tools/generate-third-party-notices.php
+composer notices:generate
 ```
 
 ---
