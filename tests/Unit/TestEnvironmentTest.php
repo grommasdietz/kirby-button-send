@@ -1,12 +1,12 @@
 <?php
 
-declare(strict_types=1);
+declare(strict_types = 1);
 
 namespace GrommasDietz\ButtonSend\Tests\Unit;
 
-use Kirby\Cms\App;
 use GrommasDietz\ButtonSend\Tests\Support\TestEnvironment;
 use GrommasDietz\ButtonSend\Tests\TestCase;
+use Kirby\Cms\App;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
