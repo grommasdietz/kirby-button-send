@@ -20,10 +20,10 @@ final class Mail
     private const string INVITATION = 'invite.ics';
 
     /**
-     * @param string|null $from Address that the mail account may send from
-     * @param string|null $replyTo Address for replies, if it is another one
+     * @param $from Address that the mail account may send from
+     * @param $replyTo Address for replies, if it is another one
      * @param list<File> $files
-     * @param string|null $template Mail template in `site/templates/emails`, whose HTML version frames the text
+     * @param $template Mail template in `site/templates/emails`, whose HTML version frames the text
      * @param array<string, mixed> $data Values for the HTML template, besides `$message` and `$subject`
      * @param (Closure(self): string)|string|null $calendar Invitation as iCalendar, which mail apps show with buttons to
      *                                                      accept it. A function gets the mail as it is sent, with the
